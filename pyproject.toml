@@ -1,0 +1,24 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-career-starter"
+version = "0.1.0"
+description = "A beginner-friendly AI agent career radar and portfolio planner."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "jnnn33" }
+]
+license = { text = "MIT" }
+keywords = ["ai-agent", "career", "github", "portfolio", "llm"]
+
+[project.scripts]
+agent-career-starter = "agent_career_starter.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

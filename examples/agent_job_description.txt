@@ -1,0 +1,6 @@
+﻿AI Agent Engineer
+
+We are looking for a junior engineer who can build practical AI agents with Python.
+The role includes tool calling, RAG, browser automation, GitHub workflows, testing,
+and evaluation. Experience with multi-agent orchestration, LangGraph, CrewAI,
+AutoGen, or coding agents is a plus.
