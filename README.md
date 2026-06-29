@@ -50,6 +50,13 @@ $env:PYTHONPATH='src'
 python -m agent_career_starter "AI Agent engineer with RAG, tool calling, browser automation and evaluation"
 ```
 
+如果你想把报告交给其他程序处理，可以输出 JSON：
+
+```powershell
+$env:PYTHONPATH='src'
+python -m agent_career_starter --job-file examples\agent_job_description.txt --json
+```
+
 ## 项目结构
 
 ```text

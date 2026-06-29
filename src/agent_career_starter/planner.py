@@ -1,6 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+import json
 import re
+from dataclasses import asdict
 
 from .models import CareerReport, SkillSignal
 from .radar import repos_for_categories
@@ -152,3 +154,6 @@ def render_markdown(report: CareerReport) -> str:
 
     return "\n".join(lines)
 
+
+def render_json(report: CareerReport) -> str:
+    return json.dumps(asdict(report), ensure_ascii=False, indent=2)
