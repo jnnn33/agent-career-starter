@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .planner import build_report, render_markdown
+from .planner import build_report, render_json, render_markdown
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,12 +22,20 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="Path to a text file containing a job description.",
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print the report as JSON for tools and automations.",
+    )
     args = parser.parse_args(argv)
 
     configure_output_encoding()
     role_goal = read_goal(args.role_goal, args.job_file)
     report = build_report(role_goal)
-    print(render_markdown(report))
+    if args.json:
+        print(render_json(report))
+    else:
+        print(render_markdown(report))
     return 0
 
 

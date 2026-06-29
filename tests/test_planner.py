@@ -1,6 +1,7 @@
-﻿import unittest
+import json
+import unittest
 
-from agent_career_starter.planner import build_report, render_markdown
+from agent_career_starter.planner import build_report, render_json, render_markdown
 
 
 class PlannerTests(unittest.TestCase):
@@ -20,6 +21,15 @@ class PlannerTests(unittest.TestCase):
         self.assertIn("# Agent Career Report", markdown)
         self.assertIn("Repos to study", markdown)
         self.assertIn("Next actions", markdown)
+
+    def test_render_json_contains_structured_report(self):
+        report = build_report("RAG tool calling evaluation")
+        payload = json.loads(render_json(report))
+
+        self.assertEqual(payload["role_goal"], "RAG tool calling evaluation")
+        self.assertIn("matched_skills", payload)
+        self.assertIn("learning_repos", payload)
+        self.assertIsInstance(payload["matched_skills"], list)
 
 
 if __name__ == "__main__":
