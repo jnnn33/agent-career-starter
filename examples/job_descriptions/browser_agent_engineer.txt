@@ -1,0 +1,5 @@
+Browser Agent Engineer
+
+This role focuses on browser automation, web tasks, tool calling, testing,
+and reliable evaluation. Python experience and an interest in coding agents
+are strongly preferred.

@@ -4,7 +4,7 @@ import json
 import re
 from dataclasses import asdict
 
-from .models import CareerReport, SkillSignal
+from .models import CareerReport, JobComparison, NamedCareerReport, SkillSignal, SkillTrend
 from .radar import repos_for_categories
 
 
@@ -74,6 +74,26 @@ def build_report(role_goal: str) -> CareerReport:
     )
 
 
+def build_comparison(job_descriptions: dict[str, str]) -> JobComparison:
+    named_reports = tuple(
+        NamedCareerReport(name=name, report=build_report(description))
+        for name, description in sorted(job_descriptions.items())
+    )
+    trends = build_skill_trends(named_reports)
+    categories = {skill_to_category(trend.name) for trend in trends[:5]}
+
+    return JobComparison(
+        job_reports=named_reports,
+        shared_skill_trends=trends,
+        recommended_repos=repos_for_categories(categories, limit=5),
+        next_actions=(
+            "Save at least three real job descriptions in examples/job_descriptions.",
+            "Compare the shared_skill_trends section before choosing your next portfolio feature.",
+            "Pick the top repeated skill and build one small demo that proves it.",
+        ),
+    )
+
+
 def score_skills(text: str) -> list[SkillSignal]:
     normalized = normalize(text)
     signals: list[SkillSignal] = []
@@ -95,6 +115,39 @@ def score_skills(text: str) -> list[SkillSignal]:
         )
 
     return sorted(signals, key=lambda signal: (-signal.score, signal.name))[:5]
+
+
+def build_skill_trends(named_reports: tuple[NamedCareerReport, ...]) -> tuple[SkillTrend, ...]:
+    totals: dict[str, dict[str, object]] = {}
+
+    for named_report in named_reports:
+        for skill in named_report.report.matched_skills:
+            current = totals.setdefault(
+                skill.name,
+                {
+                    "appearances": 0,
+                    "total_score": 0,
+                    "matched_terms": set(),
+                    "next_practice": skill.next_practice,
+                },
+            )
+            current["appearances"] = int(current["appearances"]) + 1
+            current["total_score"] = int(current["total_score"]) + skill.score
+            terms = current["matched_terms"]
+            if isinstance(terms, set):
+                terms.update(skill.matched_terms)
+
+    trends = [
+        SkillTrend(
+            name=name,
+            appearances=int(data["appearances"]),
+            total_score=int(data["total_score"]),
+            matched_terms=tuple(sorted(data["matched_terms"])) if isinstance(data["matched_terms"], set) else (),
+            next_practice=str(data["next_practice"]),
+        )
+        for name, data in totals.items()
+    ]
+    return tuple(sorted(trends, key=lambda trend: (-trend.appearances, -trend.total_score, trend.name)))
 
 
 def build_portfolio_plan(skills: list[SkillSignal]) -> tuple[str, ...]:
@@ -157,3 +210,47 @@ def render_markdown(report: CareerReport) -> str:
 
 def render_json(report: CareerReport) -> str:
     return json.dumps(asdict(report), ensure_ascii=False, indent=2)
+
+
+def render_comparison_markdown(comparison: JobComparison) -> str:
+    lines = [
+        "# Job Comparison Report",
+        "",
+        f"Compared jobs: {len(comparison.job_reports)}",
+        "",
+        "## Shared skill trends",
+    ]
+
+    for trend in comparison.shared_skill_trends:
+        terms = ", ".join(trend.matched_terms) if trend.matched_terms else "general relevance"
+        lines.extend(
+            [
+                f"- {trend.name}",
+                f"  - Appears in: {trend.appearances} job(s)",
+                f"  - Total score: {trend.total_score}",
+                f"  - Evidence: {terms}",
+                f"  - Practice: {trend.next_practice}",
+            ]
+        )
+
+    lines.extend(["", "## Recommended repos"])
+    for repo in comparison.recommended_repos:
+        lines.extend(
+            [
+                f"- [{repo.name}]({repo.url})",
+                f"  - Learn: {repo.learn_next}",
+                f"  - Starter idea: {repo.starter_idea}",
+            ]
+        )
+
+    lines.extend(["", "## Compared files"])
+    lines.extend(f"- {named_report.name}" for named_report in comparison.job_reports)
+
+    lines.extend(["", "## Next actions"])
+    lines.extend(f"- {item}" for item in comparison.next_actions)
+
+    return "\n".join(lines)
+
+
+def render_comparison_json(comparison: JobComparison) -> str:
+    return json.dumps(asdict(comparison), ensure_ascii=False, indent=2)

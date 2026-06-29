@@ -57,6 +57,20 @@ $env:PYTHONPATH='src'
 python -m agent_career_starter --job-file examples\agent_job_description.txt --json
 ```
 
+也可以对比多个岗位描述：
+
+```powershell
+$env:PYTHONPATH='src'
+python -m agent_career_starter --jobs-dir examples\job_descriptions
+```
+
+对比报告同样支持 JSON：
+
+```powershell
+$env:PYTHONPATH='src'
+python -m agent_career_starter --jobs-dir examples\job_descriptions --json
+```
+
 ## 项目结构
 
 ```text

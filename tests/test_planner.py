@@ -1,7 +1,14 @@
 import json
 import unittest
 
-from agent_career_starter.planner import build_report, render_json, render_markdown
+from agent_career_starter.planner import (
+    build_comparison,
+    build_report,
+    render_comparison_json,
+    render_comparison_markdown,
+    render_json,
+    render_markdown,
+)
 
 
 class PlannerTests(unittest.TestCase):
@@ -30,6 +37,33 @@ class PlannerTests(unittest.TestCase):
         self.assertIn("matched_skills", payload)
         self.assertIn("learning_repos", payload)
         self.assertIsInstance(payload["matched_skills"], list)
+
+    def test_build_comparison_finds_shared_skill_trends(self):
+        comparison = build_comparison(
+            {
+                "agent-platform": "Python tool calling RAG evaluation",
+                "browser-agent": "Python browser automation tool calling evaluation",
+            }
+        )
+        trend_names = [trend.name for trend in comparison.shared_skill_trends[:3]]
+
+        self.assertIn("Python engineering", trend_names)
+        self.assertIn("Evaluation and observability", trend_names)
+        self.assertTrue(comparison.recommended_repos)
+
+    def test_render_comparison_outputs_markdown_and_json(self):
+        comparison = build_comparison(
+            {
+                "agent-platform": "Python tool calling RAG evaluation",
+                "browser-agent": "Python browser automation tool calling evaluation",
+            }
+        )
+        markdown = render_comparison_markdown(comparison)
+        payload = json.loads(render_comparison_json(comparison))
+
+        self.assertIn("# Job Comparison Report", markdown)
+        self.assertIn("shared_skill_trends", payload)
+        self.assertEqual(len(payload["job_reports"]), 2)
 
 
 if __name__ == "__main__":

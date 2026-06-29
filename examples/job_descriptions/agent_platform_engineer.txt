@@ -1,0 +1,5 @@
+AI Agent Platform Engineer
+
+We are looking for an engineer who can build Python services for tool calling,
+RAG, evaluation, typed outputs, and GitHub automation. Experience with agent
+workflow orchestration is a plus.
